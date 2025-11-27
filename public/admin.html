@@ -10,7 +10,9 @@
         button { padding: 10px 20px; background: #6f4e37; color: white; border: none; border-radius: 4px; cursor: pointer; }
         button:hover { background: #5a3e2b; }
         button.delete { background: #ff4444; padding: 5px 10px; margin-left: 10px; }
+        button.update { background: #2b7cff; padding: 5px 10px; margin-left: 10px; }
         li { padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .actions { display: flex; gap: 10px; }
     </style>
 </head>
 <body>
@@ -33,25 +35,30 @@
     <script>
         const API_URL = 'http://localhost:3000/usuarios';
 
-        // 1. Função para carregar a lista (READ)
+        // 1. Carregar lista (READ)
         async function carregarLista() {
             const resposta = await fetch(API_URL);
             const usuarios = await resposta.json();
-            
+
             const lista = document.getElementById('lista');
             lista.innerHTML = '';
 
             usuarios.forEach(user => {
                 const li = document.createElement('li');
+                
                 li.innerHTML = `
                     <span><strong>${user.nome}</strong> (${user.email})</span>
-                    <button class="delete" onclick="deletarUsuario(${user.id})">Remover</button>
+                    <div class="actions">
+                        <button class="update" onclick="atualizarUsuario(${user.id}, '${user.nome}', '${user.email}')">Atualizar</button>
+                        <button class="delete" onclick="deletarUsuario(${user.id})">Remover</button>
+                    </div>
                 `;
+                
                 lista.appendChild(li);
             });
         }
 
-        // 2. Função para salvar (CREATE)
+        // 2. Criar usuário (CREATE)
         async function salvarUsuario() {
             const nome = document.getElementById('nome').value;
             const email = document.getElementById('email').value;
@@ -66,10 +73,10 @@
 
             document.getElementById('nome').value = '';
             document.getElementById('email').value = '';
-            carregarLista(); // Recarrega a lista para mostrar o novo
+            carregarLista();
         }
 
-        // 3. Função para deletar (DELETE)
+        // 3. Deletar (DELETE)
         async function deletarUsuario(id) {
             if(confirm('Tem certeza que deseja remover este cliente?')) {
                 await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
@@ -77,7 +84,27 @@
             }
         }
 
-        // Inicia carregando a lista
+        // 4. Atualizar (UPDATE)
+        async function atualizarUsuario(id, nomeAtual, emailAtual) {
+
+            const novoNome = prompt("Novo nome:", nomeAtual);
+            const novoEmail = prompt("Novo email:", emailAtual);
+
+            if (!novoNome || !novoEmail) {
+                return alert("Valores inválidos!");
+            }
+
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome: novoNome, email: novoEmail })
+            });
+
+            alert("Usuário atualizado com sucesso!");
+            carregarLista();
+        }
+
+        // Carrega ao iniciar
         carregarLista();
     </script>
 </body>
